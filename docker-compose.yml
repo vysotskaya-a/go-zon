@@ -1,0 +1,75 @@
+
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: gozon
+      POSTGRES_PASSWORD: gozonpass
+      POSTGRES_DB: gozon
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U gozon" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  orders:
+    build: ./orders-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgres://gozon:gozonpass@postgres:5432/gozon?sslmode=disable
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - PORT=8100
+    ports:
+      - "8100:8100"
+
+  payments:
+    build: ./payments-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgres://gozon:gozonpass@postgres:5432/gozon?sslmode=disable
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - PORT=8200
+    ports:
+      - "8200:8200"
+
+  api-gateway:
+    build: ./api-gateway
+    depends_on:
+      orders:
+        condition: service_started
+      payments:
+        condition: service_started
+    environment:
+      - ORDERS_URL=http://orders:8100
+      - PAYMENTS_URL=http://payments:8200
+      - PORT=8080
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

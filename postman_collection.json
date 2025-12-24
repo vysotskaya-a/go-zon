@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "GoZon Sample Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create account",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+
+          "mode": "raw",
+          "raw": "{ \"user_id\": \"user1\" }"
+        },
+        "url": {
+          "raw": "http://localhost:8080/payments/accounts",
+          "host": [
+            "http://localhost:8080"
+          ],
+          "path": [
+            "payments",
+            "accounts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Top up",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"user_id\": \"user1\", \"amount\": 1000 }"
+        },
+        "url": {
+          "raw": "http://localhost:8080/payments/accounts/topup",
+          "host": [
+            "http://localhost:8080"
+          ],
+          "path": [
+            "payments",
+            "accounts",
+            "topup"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create order",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"user_id\": \"user1\", \"amount\": 500, \"description\": \"Test order\" }"
+        },
+        "url": {
+          "raw": "http://localhost:8080/orders",
+          "host": [
+            "http://localhost:8080"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      }
+    },
+    {
+      "name": "List orders",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/orders",
+          "host": [
+            "http://localhost:8080"
+          ],
+          "path": [
+            "orders"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get order",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/orders/{id}",
+          "host": [
+            "http://localhost:8080"
+          ],
+          "path": [
+            "orders",
+            "{id}"
+          ]
+        }
+      }
+    }
+  ]
+}
